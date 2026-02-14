@@ -2754,6 +2754,11 @@ fn render_call_locations<W: fmt::Write>(
         let byte_max = max_loc.enclosing_item.byte_span.1;
         let line_max = max_loc.enclosing_item.line_span.1;
 
+        // Adjust byte positions to UTF-8 character boundaries to avoid panics when creating spans.
+        // Scraped example metadata may have byte offsets that fall in the middle of multibyte characters.
+        let byte_min = contents.floor_char_boundary(byte_min as usize) as u32;
+        let byte_max = contents.ceil_char_boundary(byte_max as usize) as u32;
+
         // The output code is limited to that byte range.
         let contents_subset = &contents[(byte_min as usize)..(byte_max as usize)];
 
